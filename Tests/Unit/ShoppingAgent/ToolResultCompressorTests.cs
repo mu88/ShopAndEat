@@ -239,6 +239,24 @@ public class ToolResultCompressorTests
         result.Should().BeEmpty();
     }
 
+    [TestCase("get_cart_contents", null, TestName = "Compress_WhenCartContentsIsNull_ReturnsNull")]
+    [TestCase("get_cart_contents", "", TestName = "Compress_WhenCartContentsIsEmpty_ReturnsEmpty")]
+    [TestCase("add_to_cart", null, TestName = "Compress_WhenAddToCartIsNull_ReturnsNull")]
+    [TestCase("add_to_cart", "", TestName = "Compress_WhenAddToCartIsEmpty_ReturnsEmpty")]
+    [TestCase("remove_from_cart", null, TestName = "Compress_WhenRemoveFromCartIsNull_ReturnsNull")]
+    [TestCase("remove_from_cart", "", TestName = "Compress_WhenRemoveFromCartIsEmpty_ReturnsEmpty")]
+    public void Compress_WhenCartResultIsNullOrEmpty_ReturnsRawResult(string toolName, string? rawResult)
+    {
+        // Arrange
+        var compressor = new ToolResultCompressor();
+
+        // Act
+        var result = compressor.Compress(toolName, rawResult!);
+
+        // Assert
+        result.Should().Be(rawResult);
+    }
+
     [Test]
     public void Compress_WhenGetCartContentsIsInvalidJson_ReturnsRawResult()
     {
