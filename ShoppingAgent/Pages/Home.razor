@@ -20,31 +20,39 @@
 <HeadContent>
     <style>
         html, body { overflow: hidden; }
-        .main { display: flex; flex-direction: column; height: 100vh; }
-        .main > .content { flex: 1; overflow: hidden; padding: 0; min-height: 0; }
+        .page { height: 100vh; height: 100dvh; min-height: 0; }
+        .main { display: flex; flex-direction: column; min-height: 0; padding-bottom: var(--nav-offset-bottom); }
+        .main > .content { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 0 !important; min-height: 0; }
+        .main > .content > .chat-container { flex: 1; min-height: 0; height: auto; width: 100%; }
     </style>
 </HeadContent>
 
 <div class="chat-container">
     <header class="chat-header">
-        <h1>@L["AppTitle"]</h1>
+        <h1>
+            <span class="icon icon-shopping-cart" aria-hidden="true"></span>
+            @L["AppTitle"]
+        </h1>
         <div class="header-actions">
             <div class="shop-selector">
+                <span class="icon icon-map-pin" aria-hidden="true"></span>
                 <select @onchange="OnShopChanged" disabled="@Agent.IsProcessing">
                     @foreach (var shop in Agent.AvailableShops)
                     {
                         <option value="@shop.Key" selected="@(shop.Key == Agent.SelectedShopKey)">
-                            🛒 @shop.Name
+                            @shop.Name
                         </option>
                     }
                 </select>
             </div>
             <div class="status-indicators">
                 <span class="status-badge @(Bridge.IsExtensionConnected ? "connected" : "disconnected")">
+                    <span class="icon @(Bridge.IsExtensionConnected ? "icon-link" : "icon-warning")" aria-hidden="true"></span>
                     @(Bridge.IsExtensionConnected ? L["ExtensionConnected"] : L["ExtensionNotConnected"])
                 </span>
                 <span class="status-badge @(_isLlmReady ? "connected" : "disconnected")">
-                    @L["LlmReady"]
+                    <span class="icon @(_isLlmReady ? "icon-circle-check" : "icon-warning")" aria-hidden="true"></span>
+                    @(_isLlmReady ? L["LlmReady"] : L["LlmNotReachable"])
                 </span>
             </div>
         </div>
@@ -54,7 +62,7 @@
         @if (Agent.Messages.Count == 0)
         {
             <div class="welcome-message">
-                <p>@L["WelcomeMessage"]</p>
+                <p><span class="welcome-icon" aria-hidden="true">👋</span> @L["WelcomeMessage"]</p>
                 <p class="hint">@L["WelcomeHint"]</p>
             </div>
         }
@@ -63,7 +71,9 @@
         {
             <div class="chat-message @message.Role">
                 <div class="message-content">
-                    <span class="message-role">@(message.Role == "user" ? "👤" : "🤖")</span>
+                    <span class="message-role" role="img" aria-label="@(message.Role == "user" ? "User" : "Assistant")">
+                        <span class="icon @(message.Role == "user" ? "icon-user" : "icon-chat")" aria-hidden="true"></span>
+                    </span>
                     <div class="message-text">@((MarkupString)FormatMessage(message.Content))</div>
                 </div>
                 @if (message.IsStreaming)
@@ -80,15 +90,18 @@
         <div class="input-toolbar">
             <button class="toolbar-btn" data-testid="load-meal-plan" @onclick="LoadFromMealPlan" disabled="@Agent.IsProcessing"
                     title="@L["LoadFromMealPlan"]">
-                📥 @L["LoadFromMealPlan"]
+                <span class="icon icon-download" aria-hidden="true"></span>
+                @L["LoadFromMealPlan"]
             </button>
             <button class="toolbar-btn" data-testid="copy-chat" @onclick="CopyChat" disabled="@(Agent.Messages.Count == 0)"
                     title="@L["CopyChat"]">
-                @(_copyFeedback ? "✅" : "📋") @L["CopyChat"]
+                <span class="icon @(_copyFeedback ? "icon-circle-check" : "icon-clipboard")" aria-hidden="true"></span>
+                @L["CopyChat"]
             </button>
             <button class="toolbar-btn" data-testid="clear-chat" @onclick="ClearChat" disabled="@Agent.IsProcessing"
                     title="@L["ClearChat"]">
-                🗑️ @L["ClearChat"]
+                <span class="icon icon-trash" aria-hidden="true"></span>
+                @L["ClearChat"]
             </button>
         </div>
         <div class="input-row">
@@ -98,13 +111,14 @@
                       placeholder="@L["InputPlaceholder"]"
                       disabled="@Agent.IsProcessing"
                       rows="1"></textarea>
-            <button class="send-button" @onclick="SendMessage" disabled="@(Agent.IsProcessing || string.IsNullOrWhiteSpace(_userInput))">
-                📤
+            <button class="send-button" @onclick="SendMessage" disabled="@(Agent.IsProcessing || string.IsNullOrWhiteSpace(_userInput))"
+                    title="@L["SendMessage"]" aria-label="@L["SendMessage"]">
+                <span class="icon icon-arrow-right" aria-hidden="true"></span>
             </button>
             @if (Agent.IsProcessing)
             {
-                <button class="stop-button" @onclick="StopProcessing" title="@L["StopProcessing"]">
-                    ⏹️
+                <button class="stop-button" @onclick="StopProcessing" title="@L["StopProcessing"]" aria-label="@L["StopProcessing"]">
+                    <span class="icon icon-stop" aria-hidden="true"></span>
                 </button>
             }
         </div>
@@ -190,7 +204,7 @@
         }
         catch (OperationCanceledException)
         {
-            assistantMessage.Content += $"\n\n⛔ {L["ProcessingStopped"]}";
+            assistantMessage.Content += $"\n\n{L["ProcessingStopped"]}";
         }
         finally
         {
@@ -235,7 +249,7 @@
         var sb = new System.Text.StringBuilder();
         foreach (var message in Agent.Messages)
         {
-            var role = message.Role == "user" ? "👤 User" : "🤖 Assistant";
+            var role = message.Role == "user" ? "User" : "Assistant";
             sb.AppendLine($"{role}:");
             sb.AppendLine(message.Content);
             sb.AppendLine();

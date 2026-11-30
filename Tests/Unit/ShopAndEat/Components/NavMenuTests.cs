@@ -21,45 +21,42 @@ public class NavMenuTests : BunitContext
     }
 
     [Test]
-    public void Render_ShouldDisplayNavbar()
+    public void Render_ShouldDisplayNavigation()
     {
         // Arrange
         var cut = Render<NavMenu>();
 
         // Act
-        var navbar = cut.Find(".navbar");
+        var navigation = cut.Find("ul.nav");
 
         // Assert
-        navbar.Should().NotBeNull();
+        navigation.Should().NotBeNull();
     }
 
     [Test]
-    public void Render_ShouldDisplayBrandName()
+    public void Render_ShouldDisplayFourNavigationItems()
     {
         // Arrange
         var cut = Render<NavMenu>();
 
         // Act
-        var brand = cut.Find(".navbar-brand");
+        var items = cut.FindAll("li.nav-item");
 
         // Assert
-        brand.Should().NotBeNull();
-        brand.TextContent.Should().Contain("ShopAndEat");
-        brand.GetAttribute("href").Should().Be(string.Empty);
+        items.Should().HaveCount(4);
     }
 
     [Test]
-    public void Render_ShouldDisplayNavbarToggler()
+    public void Render_ShouldDisplayNavigationWithoutToggler()
     {
         // Arrange
         var cut = Render<NavMenu>();
 
         // Act
-        var toggler = cut.Find(".navbar-toggler");
+        var togglers = cut.FindAll(".navbar-toggler");
 
         // Assert
-        toggler.Should().NotBeNull();
-        toggler.ClassList.Should().Contain("navbar-toggler");
+        togglers.Should().BeEmpty();
     }
 
     [Test]
@@ -127,7 +124,7 @@ public class NavMenuTests : BunitContext
     }
 
     [Test]
-    public void Render_ShouldInitiallyHaveNavMenuCollapsed()
+    public void Render_ShouldDisplayNavigationWithoutCollapse()
     {
         // Arrange
         var cut = Render<NavMenu>();
@@ -136,27 +133,20 @@ public class NavMenuTests : BunitContext
         var markup = cut.Markup;
 
         // Assert
-        markup.Should().Contain(@"class=""collapse");
+        markup.Should().NotContain(@"class=""collapse");
+        cut.FindAll("li.nav-item").Should().HaveCount(4);
     }
 
     [Test]
-    public void Render_ClickToggler_ShouldExpandNavMenu()
+    public void Render_ShouldKeepAllLinksAvailableWithoutInteraction()
     {
         // Arrange
         var cut = Render<NavMenu>();
-        var toggler = cut.Find(".navbar-toggler");
-
-        // Act
-        toggler.Click();
-        cut.WaitForAssertion(() =>
-        {
-            var markup = cut.Markup;
-            markup.Should().NotContain(@"class=""collapse");
-        });
+        var links = cut.FindAll("a.nav-link");
 
         // Assert
-        var markupAfter = cut.Markup;
-        markupAfter.Should().NotContain(@"class=""collapse");
+        links.Should().HaveCount(4);
+        links.Should().OnlyContain(link => !string.IsNullOrWhiteSpace(link.GetAttribute("href")));
     }
 
     [Test]
@@ -179,11 +169,24 @@ public class NavMenuTests : BunitContext
         var cut = Render<NavMenu>();
 
         // Act
-        var spans = cut.FindAll(".oi");
+        var spans = cut.FindAll(".icon");
 
         // Assert
         spans.Should().NotBeEmpty();
         spans.Should().HaveCountGreaterThanOrEqualTo(3);
+    }
+
+    [Test]
+    public void Render_NavLinksShouldUseSemanticIcons()
+    {
+        // Arrange
+        var cut = Render<NavMenu>();
+
+        // Assert
+        cut.Find("a[href='meal'] .icon").ClassName.Should().Contain("icon-utensils");
+        cut.Find("a[href='recipe'] .icon").ClassName.Should().Contain("icon-cooking-pot");
+        cut.Find("a[href='article'] .icon").ClassName.Should().Contain("icon-can");
+        cut.Find("a[href='shopping'] .icon").ClassName.Should().Contain("icon-shopping-cart");
     }
 
     [Test]
@@ -196,19 +199,20 @@ public class NavMenuTests : BunitContext
         var markup = cut.Markup;
 
         // Assert
-        markup.Should().Contain("oi-cart");
+        markup.Should().Contain("icon-shopping-cart");
     }
 
     [Test]
-    public void Render_NavbarHasDarkClass()
+    public void Render_NavigationLinksUseNavLinkClass()
     {
         // Arrange
         var cut = Render<NavMenu>();
 
         // Act
-        var navbar = cut.Find(".navbar");
+        var links = cut.FindAll("a.nav-link");
 
         // Assert
-        navbar.ClassList.Should().Contain("navbar-dark");
+        links.Should().NotBeEmpty();
+        links.Should().OnlyContain(link => link.ClassList.Contains("nav-link"));
     }
 }

@@ -270,7 +270,7 @@ public class RecipeTests : BunitContext
 
         // Assert
         var buttons = cut.FindAll("button");
-        var deleteButton = buttons.FirstOrDefault(b => b.TextContent.Contains('❌', StringComparison.Ordinal));
+        var deleteButton = buttons.FirstOrDefault(b => b.QuerySelector(".icon-trash") is not null);
         deleteButton.Should().NotBeNull();
     }
 
@@ -292,7 +292,7 @@ public class RecipeTests : BunitContext
 
         // Assert
         var buttons = cut.FindAll("button");
-        var editButton = buttons.FirstOrDefault(b => b.TextContent.Contains("🖊", StringComparison.Ordinal));
+        var editButton = buttons.FirstOrDefault(b => b.QuerySelector(".icon-pencil") is not null);
         editButton.Should().NotBeNull();
     }
 
@@ -353,9 +353,7 @@ public class RecipeTests : BunitContext
         var cut = Render<Recipe>();
 
         // Assert
-        var markup = cut.Markup;
-        markup.Should().Contain("<form");
-        markup.Should().Contain("<button type=\"submit\" data-testid=\"recipe-save-button\">");
+        cut.Find("form button[type='submit'][data-testid='recipe-save-button']").Should().NotBeNull();
     }
 
     [Test]
@@ -370,8 +368,7 @@ public class RecipeTests : BunitContext
         var cut = Render<Recipe>();
 
         // Assert
-        var markup = cut.Markup;
-        markup.Should().Contain("<button type=\"submit\" data-testid=\"recipe-save-button\">Save</button>");
+        cut.Find("[data-testid='recipe-save-button']").TextContent.Trim().Should().Be("Save");
     }
 
     [Test]
@@ -498,7 +495,7 @@ public class RecipeTests : BunitContext
         var cut = Render<Recipe>();
 
         // Act
-        var deleteButton = cut.FindAll("button.btn").FirstOrDefault(b => b.TextContent.Contains('❌', StringComparison.Ordinal));
+        var deleteButton = cut.FindAll("button.btn").FirstOrDefault(b => b.QuerySelector(".icon-trash") is not null);
         if (deleteButton is not null)
         {
             await deleteButton.ClickAsync();
@@ -524,7 +521,7 @@ public class RecipeTests : BunitContext
         var cut = Render<Recipe>();
 
         // Act
-        var editButton = cut.FindAll("button.btn").FirstOrDefault(b => b.TextContent.Contains("🖊", StringComparison.Ordinal));
+        var editButton = cut.FindAll("button.btn").FirstOrDefault(b => b.QuerySelector(".icon-pencil") is not null);
         if (editButton is not null)
         {
             await editButton.ClickAsync();
@@ -547,7 +544,7 @@ public class RecipeTests : BunitContext
 
         var cut = Render<Recipe>();
         await cut.Find("input").ChangeAsync("Salad");
-        var deleteIngredientLink = cut.FindAll("label").First(l => l.TextContent.Contains("Delete last ingredient", StringComparison.Ordinal));
+        var deleteIngredientLink = cut.Find("[data-testid='delete-last-ingredient-link']");
         await deleteIngredientLink.ClickAsync();
         cut.Render();
 
@@ -601,7 +598,7 @@ public class RecipeTests : BunitContext
         _unitService.GetAllUnitsAsync().Returns(GetResult(Array.Empty<ExistingUnitDto>()));
 
         var cut = Render<Recipe>();
-        var editButton = cut.FindAll("button.btn").First(b => b.TextContent.Contains("🖊", StringComparison.Ordinal));
+        var editButton = cut.FindAll("button.btn").First(b => b.QuerySelector(".icon-pencil") is not null);
         await editButton.ClickAsync();
         cut.Render();
 
@@ -629,7 +626,7 @@ public class RecipeTests : BunitContext
             .Do(callInfo => capturedDto = callInfo.Arg<UpdateRecipeDto>());
 
         var cut = Render<Recipe>();
-        var editButton = cut.FindAll("button.btn").First(b => b.TextContent.Contains("🖊", StringComparison.Ordinal));
+        var editButton = cut.FindAll("button.btn").First(b => b.QuerySelector(".icon-pencil") is not null);
         await editButton.ClickAsync();
         cut.Render();
         await cut.Find("input[type=number][step='0.1']").ChangeAsync("2.5");
@@ -658,12 +655,7 @@ public class RecipeTests : BunitContext
         var initialRows = cut.FindAll("table")[0].QuerySelectorAll("tr").Length;
 
         // Act
-        var addLabel = cut.FindAll("label").FirstOrDefault(l => l.TextContent.Contains("Add another ingredient", StringComparison.Ordinal));
-        if (addLabel is not null)
-        {
-            addLabel.Click();
-            cut.Render();
-        }
+        cut.Find("[data-testid='add-ingredient-link']").Click();
 
         var newRows = cut.FindAll("table")[0].QuerySelectorAll("tr").Length;
 
@@ -680,24 +672,12 @@ public class RecipeTests : BunitContext
         _unitService.GetAllUnitsAsync().Returns(GetResult(Array.Empty<ExistingUnitDto>()));
 
         var cut = Render<Recipe>();
-
-        // Add an ingredient first
-        var addLabel = cut.FindAll("label").FirstOrDefault(l => l.TextContent.Contains("Add another ingredient", StringComparison.Ordinal));
-        if (addLabel is not null)
-        {
-            addLabel.Click();
-            cut.Render();
-        }
+        cut.Find("[data-testid='add-ingredient-link']").Click();
 
         var rowsAfterAdd = cut.FindAll("table")[0].QuerySelectorAll("tr").Length;
 
         // Act
-        var deleteLabel = cut.FindAll("label").FirstOrDefault(l => l.TextContent.Contains("Delete last ingredient", StringComparison.Ordinal));
-        if (deleteLabel is not null)
-        {
-            deleteLabel.Click();
-            cut.Render();
-        }
+        cut.Find("[data-testid='delete-last-ingredient-link']").Click();
 
         var rowsAfterDelete = cut.FindAll("table")[0].QuerySelectorAll("tr").Length;
 

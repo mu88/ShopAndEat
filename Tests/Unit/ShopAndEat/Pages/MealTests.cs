@@ -456,7 +456,7 @@ public class MealTests : BunitContext
 
         // Assert
         var buttons = cut.FindAll("button.btn");
-        var deleteButton = buttons.FirstOrDefault(b => b.TextContent.Contains('❌', StringComparison.Ordinal));
+        var deleteButton = buttons.FirstOrDefault(b => b.QuerySelector(".icon-trash") is not null);
         deleteButton.Should().NotBeNull();
     }
 
@@ -482,7 +482,7 @@ public class MealTests : BunitContext
 
         // Assert
         var buttons = cut.FindAll("button.btn");
-        var toggleButton = buttons.FirstOrDefault(b => b.TextContent.Contains("🔃", StringComparison.Ordinal));
+        var toggleButton = buttons.FirstOrDefault(b => b.QuerySelector(".icon-refresh") is not null);
         toggleButton.Should().NotBeNull();
     }
 
@@ -526,9 +526,7 @@ public class MealTests : BunitContext
         var cut = Render<Meal>();
 
         // Assert
-        var markup = cut.Markup;
-        markup.Should().Contain("<form");
-        markup.Should().Contain("<button type=\"submit\" data-testid=\"meal-save-button\">");
+        cut.Find("form button[type='submit'][data-testid='meal-save-button']").Should().NotBeNull();
     }
 
     [Test]
@@ -545,8 +543,7 @@ public class MealTests : BunitContext
         var cut = Render<Meal>();
 
         // Assert
-        var markup = cut.Markup;
-        markup.Should().Contain("<button type=\"submit\" data-testid=\"meal-save-button\">Save</button>");
+        cut.Find("[data-testid='meal-save-button']").TextContent.Trim().Should().Be("Save");
     }
 
     [Test]
@@ -569,7 +566,7 @@ public class MealTests : BunitContext
         var cut = Render<Meal>();
 
         // Act
-        var deleteButton = cut.FindAll("button.btn").FirstOrDefault(b => b.TextContent.Contains('❌', StringComparison.Ordinal));
+        var deleteButton = cut.FindAll("button.btn").FirstOrDefault(b => b.QuerySelector(".icon-trash") is not null);
         if (deleteButton is not null)
         {
             await deleteButton.ClickAsync();
@@ -599,7 +596,7 @@ public class MealTests : BunitContext
         var cut = Render<Meal>();
 
         // Act
-        var toggleButton = cut.FindAll("button.btn").FirstOrDefault(b => b.TextContent.Contains("🔃", StringComparison.Ordinal));
+        var toggleButton = cut.FindAll("button.btn").FirstOrDefault(b => b.QuerySelector(".icon-refresh") is not null);
         if (toggleButton is not null)
         {
             await toggleButton.ClickAsync();
@@ -629,7 +626,7 @@ public class MealTests : BunitContext
         var cut = Render<Meal>();
 
         // Act
-        var deleteButton = cut.FindAll("button.btn").FirstOrDefault(b => b.TextContent.Contains('❌', StringComparison.Ordinal));
+        var deleteButton = cut.FindAll("button.btn").FirstOrDefault(b => b.QuerySelector(".icon-trash") is not null);
         deleteButton.Should().NotBeNull();
         await deleteButton!.ClickAsync();
 
@@ -657,7 +654,7 @@ public class MealTests : BunitContext
         var cut = Render<Meal>();
 
         // Act
-        var toggleButton = cut.FindAll("button.btn").FirstOrDefault(b => b.TextContent.Contains("🔃", StringComparison.Ordinal));
+        var toggleButton = cut.FindAll("button.btn").FirstOrDefault(b => b.QuerySelector(".icon-refresh") is not null);
         toggleButton.Should().NotBeNull();
         await toggleButton!.ClickAsync();
 
@@ -866,7 +863,7 @@ public class MealTests : BunitContext
 
         // Assert
         var row = cut.Find("tbody tr");
-        row.GetAttribute("style").Should().Contain("#00FF00");
+        row.GetAttribute("class").Should().Contain("table-success");
     }
 
     private sealed class FixedTimeProvider(DateTime today) : TimeProvider
