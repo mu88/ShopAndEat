@@ -244,7 +244,7 @@
       "bizdbaccess": {
         "type": "Project",
         "dependencies": {
-          "DataLayer": "[6.1.0, )",
+          "DataLayer": "[7.0.0, )",
           "Microsoft.EntityFrameworkCore": "[11.0.0, )",
           "mu88.Shared": "[9.0.1, )"
         }
@@ -252,9 +252,9 @@
       "bizlogic": {
         "type": "Project",
         "dependencies": {
-          "BizDbAccess": "[6.1.0, )",
-          "DTO": "[6.1.0, )",
-          "DataLayer": "[6.1.0, )",
+          "BizDbAccess": "[7.0.0, )",
+          "DTO": "[7.0.0, )",
+          "DataLayer": "[7.0.0, )",
           "mu88.Shared": "[9.0.1, )"
         }
       },
@@ -270,7 +270,7 @@
       "dto": {
         "type": "Project",
         "dependencies": {
-          "DataLayer": "[6.1.0, )",
+          "DataLayer": "[7.0.0, )",
           "mu88.Shared": "[9.0.1, )"
         }
       },
