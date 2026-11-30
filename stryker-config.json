@@ -1,17 +1,11 @@
 {
   "stryker-config": {
     "solution": "ShopAndEat.slnx",
-    "test-projects": [
-      "Tests/Tests.csproj"
-    ],
     "reporters": [
       "html",
       "progress",
-      "dashboard"
+      "json"
     ],
-    "project-info": {
-      "name": "github.com/mu88/ShopAndEat"
-    },
     "test-case-filter": "TestCategory=Unit",
     "ignore-methods": [
       "logger.*",
