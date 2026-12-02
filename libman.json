@@ -4,7 +4,7 @@
   "defaultDestination": "wwwroot",
   "libraries": [
     {
-      "library": "bootstrap@4.3.1",
+      "library": "bootstrap@5.3.2",
       "destination": "ShopAndEat/wwwroot/css/bootstrap",
       "fileMappings": [
         {
@@ -13,6 +13,52 @@
           "files": [
             "bootstrap.min.css",
             "bootstrap.min.css.map"
+          ]
+        },
+        {
+          "root": "dist/js",
+          "destination": "ShopAndEat/wwwroot/js/bootstrap",
+          "files": [
+            "bootstrap.bundle.min.js",
+            "bootstrap.bundle.min.js.map"
+          ]
+        }
+      ]
+    },
+    {
+      "library": "lucide-static@1.86.0",
+      "destination": "ShopAndEat/wwwroot/css/lucide",
+      "fileMappings": [
+        {
+          "root": "icons",
+          "destination": "ShopAndEat/wwwroot/css/lucide",
+          "files": [
+            "arrow-right.svg",
+            "arrow-up-down.svg",
+            "can.svg",
+            "check.svg",
+            "circle-check.svg",
+            "circle-help.svg",
+            "clipboard.svg",
+            "cloud-download.svg",
+            "cooking-pot.svg",
+            "hard-drive.svg",
+            "link.svg",
+            "map-pin.svg",
+            "message-square.svg",
+            "pencil.svg",
+            "plus.svg",
+            "refresh-cw.svg",
+            "search.svg",
+            "shelving-unit.svg",
+            "shopping-cart.svg",
+            "square.svg",
+            "trash.svg",
+            "triangle-alert.svg",
+            "user.svg",
+            "utensils.svg",
+            "wrench.svg",
+            "x.svg"
           ]
         }
       ]

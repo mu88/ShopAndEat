@@ -13,6 +13,7 @@
 .icon-cooking-pot { --icon: url('lucide/cooking-pot.svg'); }
 .icon-can { --icon: url('lucide/can.svg'); }
 .icon-shopping-cart { --icon: url('lucide/shopping-cart.svg'); }
+.icon-hard-drive { --icon: url('lucide/hard-drive.svg'); }
 .icon-trash { --icon: url('lucide/trash.svg'); }
 .icon-pencil { --icon: url('lucide/pencil.svg'); }
 .icon-refresh { --icon: url('lucide/refresh-cw.svg'); }
@@ -20,6 +21,7 @@
 .icon-link { --icon: url('lucide/link.svg'); }
 .icon-warning { --icon: url('lucide/triangle-alert.svg'); }
 .icon-circle-check { --icon: url('lucide/circle-check.svg'); }
+.icon-circle-help { --icon: url('lucide/circle-help.svg'); }
 .icon-check { --icon: url('lucide/check.svg'); }
 .icon-user { --icon: url('lucide/user.svg'); }
 .icon-chat { --icon: url('lucide/message-square.svg'); }

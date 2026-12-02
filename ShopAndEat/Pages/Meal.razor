@@ -21,10 +21,10 @@
     <label class="form-label">
         Store:
         <select class="form-select" @onchange="SelectedStoreChanged" data-testid="meal-store-select">
-            @foreach (var store in Stores)
-        {
-            <option value="@store.Name">@store.Name</option>
-        }
+            @foreach (var storeName in Stores.Select(store => store.Name))
+            {
+                <option value="@storeName">@storeName</option>
+            }
         </select>
     </label>
 </div>
@@ -109,7 +109,7 @@ else
             Recipe:
             <select class="form-select" @onchange="SelectedRecipeChanged" data-testid="meal-recipe-select">
                 <option>Choose Recipe...</option>
-                @foreach (var recipe in Recipes.OrderBy(x => x.Name))
+                @foreach (var recipe in Recipes.OrderBy(recipe => recipe.Name))
                 {
                     <option value="@recipe.Name">@recipe.Name</option>
                 }
@@ -121,7 +121,7 @@ else
             Meal type:
             <InputSelect class="form-select" @bind-Value="_mealModel.MealTypeName" data-testid="meal-type-select">
                 <option>Choose Meal Type...</option>
-                @foreach (var mealType in MealTypes.OrderBy(x => x.Name))
+                @foreach (var mealType in MealTypes.OrderBy(mealType => mealType.Name))
                 {
                     <option value="@mealType.Name">@mealType.Name</option>
                 }
@@ -207,7 +207,7 @@ else
 
     void SelectedStoreChanged(ChangeEventArgs e)
     {
-        SelectedStore = Stores.Single(x => x.Name == e.Value?.ToString());
+        SelectedStore = Stores.Single(store => store.Name == e.Value?.ToString());
     }
 
     private readonly MealModel _mealModel = new();
@@ -215,8 +215,8 @@ else
     private async Task HandleSubmitAsync()
     {
         var newMeal = new NewMealDto(_mealModel.Date,
-            MealTypes.Single(x => x.Name == _mealModel.MealTypeName),
-            Recipes.Single(x => x.Name == _mealModel.RecipeName),
+            MealTypes.Single(mealType => mealType.Name == _mealModel.MealTypeName),
+            Recipes.Single(recipe => recipe.Name == _mealModel.RecipeName),
             _mealModel.NumberOfPersons,
             _mealModel.NumberOfDays);
         await MealService.CreateMealAsync(newMeal);

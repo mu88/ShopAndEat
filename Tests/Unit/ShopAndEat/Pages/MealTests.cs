@@ -129,7 +129,7 @@ public class MealTests : BunitContext
 
         // Assert
         var buttons = cut.FindAll("button");
-        var shoppingButton = buttons.FirstOrDefault(b => b.TextContent.Contains("Get shopping list", StringComparison.Ordinal));
+        var shoppingButton = buttons.FirstOrDefault(button => button.TextContent.Contains("Get shopping list", StringComparison.Ordinal));
         shoppingButton.Should().NotBeNull();
     }
 
@@ -362,7 +362,7 @@ public class MealTests : BunitContext
 
         // Assert
         var buttons = cut.FindAll("button");
-        var saveButton = buttons.FirstOrDefault(b => b.TextContent.Contains("Save", StringComparison.Ordinal));
+        var saveButton = buttons.FirstOrDefault(button => button.TextContent.Contains("Save", StringComparison.Ordinal));
         saveButton.Should().NotBeNull();
     }
 
@@ -456,7 +456,7 @@ public class MealTests : BunitContext
 
         // Assert
         var buttons = cut.FindAll("button.btn");
-        var deleteButton = buttons.FirstOrDefault(b => b.QuerySelector(".icon-trash") is not null);
+        var deleteButton = buttons.FirstOrDefault(button => button.QuerySelector(".icon-trash") is not null);
         deleteButton.Should().NotBeNull();
     }
 
@@ -482,7 +482,7 @@ public class MealTests : BunitContext
 
         // Assert
         var buttons = cut.FindAll("button.btn");
-        var toggleButton = buttons.FirstOrDefault(b => b.QuerySelector(".icon-refresh") is not null);
+        var toggleButton = buttons.FirstOrDefault(button => button.QuerySelector(".icon-refresh") is not null);
         toggleButton.Should().NotBeNull();
     }
 
@@ -566,7 +566,7 @@ public class MealTests : BunitContext
         var cut = Render<Meal>();
 
         // Act
-        var deleteButton = cut.FindAll("button.btn").FirstOrDefault(b => b.QuerySelector(".icon-trash") is not null);
+        var deleteButton = cut.FindAll("button.btn").FirstOrDefault(button => button.QuerySelector(".icon-trash") is not null);
         if (deleteButton is not null)
         {
             await deleteButton.ClickAsync();
@@ -596,7 +596,7 @@ public class MealTests : BunitContext
         var cut = Render<Meal>();
 
         // Act
-        var toggleButton = cut.FindAll("button.btn").FirstOrDefault(b => b.QuerySelector(".icon-refresh") is not null);
+        var toggleButton = cut.FindAll("button.btn").FirstOrDefault(button => button.QuerySelector(".icon-refresh") is not null);
         if (toggleButton is not null)
         {
             await toggleButton.ClickAsync();
@@ -626,7 +626,7 @@ public class MealTests : BunitContext
         var cut = Render<Meal>();
 
         // Act
-        var deleteButton = cut.FindAll("button.btn").FirstOrDefault(b => b.QuerySelector(".icon-trash") is not null);
+        var deleteButton = cut.FindAll("button.btn").FirstOrDefault(button => button.QuerySelector(".icon-trash") is not null);
         deleteButton.Should().NotBeNull();
         await deleteButton!.ClickAsync();
 
@@ -654,7 +654,7 @@ public class MealTests : BunitContext
         var cut = Render<Meal>();
 
         // Act
-        var toggleButton = cut.FindAll("button.btn").FirstOrDefault(b => b.QuerySelector(".icon-refresh") is not null);
+        var toggleButton = cut.FindAll("button.btn").FirstOrDefault(button => button.QuerySelector(".icon-refresh") is not null);
         toggleButton.Should().NotBeNull();
         await toggleButton!.ClickAsync();
 
@@ -728,7 +728,7 @@ public class MealTests : BunitContext
         var cut = Render<Meal>();
 
         // Act
-        var shoppingButton = cut.FindAll("button").FirstOrDefault(b => b.TextContent.Contains("Get shopping list", StringComparison.Ordinal));
+        var shoppingButton = cut.FindAll("button").FirstOrDefault(button => button.TextContent.Contains("Get shopping list", StringComparison.Ordinal));
         if (shoppingButton is not null)
         {
             await shoppingButton.ClickAsync();
@@ -754,11 +754,11 @@ public class MealTests : BunitContext
         _mealTypeService.GetAllMealTypesAsync().Returns(GetResult(Array.Empty<ExistingMealTypeDto>()));
 
         var cut = Render<Meal>();
-        var shoppingButton = cut.FindAll("button").First(b => b.TextContent.Contains("Get shopping list", StringComparison.Ordinal));
+        var shoppingButton = cut.FindAll("button").First(button => button.TextContent.Contains("Get shopping list", StringComparison.Ordinal));
         await shoppingButton.ClickAsync();
 
         // Act
-        var copyButton = cut.FindAll("button").First(b => b.TextContent.Contains("Copy to clipboard", StringComparison.Ordinal));
+        var copyButton = cut.FindAll("button").First(button => button.TextContent.Contains("Copy to clipboard", StringComparison.Ordinal));
         await copyButton.ClickAsync();
 
         // Assert

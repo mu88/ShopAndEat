@@ -175,6 +175,23 @@ table.table td {
   color: var(--app-text);
 }
 
+.table-success {
+  --bs-table-bg: var(--app-success-bg);
+  --bs-table-color: var(--app-success-text);
+  --bs-table-border-color: var(--app-success);
+  --bs-table-striped-bg: var(--app-success-bg);
+  --bs-table-striped-color: var(--app-success-text);
+  --bs-table-hover-bg: var(--app-success-bg);
+  --bs-table-hover-color: var(--app-success-text);
+}
+
+table.table tr.table-success > th,
+table.table tr.table-success > td {
+  color: var(--app-success-text) !important;
+  background-color: var(--app-success-bg) !important;
+  border-color: var(--app-success);
+}
+
 thead.table-light,
 .table-light > th,
 .table-light > td {

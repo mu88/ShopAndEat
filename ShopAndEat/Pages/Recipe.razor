@@ -57,7 +57,7 @@
                     <td>
                         <select class="form-select" @bind="@SelectedUnitIds[ingredientNumber]" data-testid="ingredient-unit-@ingredientNumber">
                             <option>Choose Unit...</option>
-                            @foreach (var unit in Units.OrderBy(x => x.Name))
+                            @foreach (var unit in Units.OrderBy(unit => unit.Name))
                             {
                                 <option value="@unit.UnitId.Value">@unit.Name</option>
                             }
@@ -66,7 +66,7 @@
                     <td>
                         <select class="form-select" @bind="@SelectedArticleIds[ingredientNumber]" data-testid="ingredient-article-@ingredientNumber">
                             <option>Choose Article...</option>
-                            @foreach (var article in Articles.OrderBy(x => x.Name))
+                            @foreach (var article in Articles.OrderBy(article => article.Name))
                             {
                                 <option value="@article.ArticleId.Value">@article.Name</option>
                             }
@@ -100,10 +100,10 @@
                 <td>@recipe.Name</td>
                 <td>
                     <div class="btn-group" role="group">
-                        <button class="btn btn-danger btn-sm" @onclick="@(e => DeleteRecipeAsync(recipe.RecipeId.Value))" data-testid="delete-recipe-button-@recipe.RecipeId.Value" title="Delete">
+                        <button class="btn btn-danger btn-sm" @onclick="@(_ => DeleteRecipeAsync(recipe.RecipeId.Value))" data-testid="delete-recipe-button-@recipe.RecipeId.Value" title="Delete">
                             <span class="icon icon-trash" aria-hidden="true"></span>
                         </button>
-                        <button class="btn btn-warning btn-sm" @onclick="@(e => EditRecipeAsync(recipe.RecipeId.Value))" data-testid="edit-recipe-button-@recipe.RecipeId.Value" title="Edit">
+                        <button class="btn btn-warning btn-sm" @onclick="@(_ => EditRecipeAsync(recipe.RecipeId.Value))" data-testid="edit-recipe-button-@recipe.RecipeId.Value" title="Edit">
                             <span class="icon icon-pencil" aria-hidden="true"></span>
                         </button>
                     </div>
@@ -175,9 +175,9 @@
         var ingredients = new List<NewIngredientDto>();
         for (var i = 0; i < NumberOfIngredients; i++)
         {
-            ingredients.Add(new NewIngredientDto(Articles.Single(x => x.ArticleId.Value == SelectedArticleIds[i]),
+            ingredients.Add(new NewIngredientDto(Articles.Single(article => article.ArticleId.Value == SelectedArticleIds[i]),
                 SelectedQuantities[i],
-            Units.Single(x => x.UnitId.Value == SelectedUnitIds[i])));
+            Units.Single(unit => unit.UnitId.Value == SelectedUnitIds[i])));
         }
 
         return ingredients;
@@ -208,13 +208,13 @@
 
     private async Task EditRecipeAsync(int recipeId)
     {
-        var recipe = Recipes.Single(x => x.RecipeId.Value == recipeId);
+        var recipe = Recipes.Single(recipe => recipe.RecipeId.Value == recipeId);
         _recipeModel.Name = recipe.Name;
         _recipeModel.NumberOfDays = recipe.NumberOfDays;
         _recipeModel.NumberOfPersons = recipe.NumberOfPersons;
-        SelectedArticleIds = recipe.Ingredients.Select(x => x.Article).Select(x => x.ArticleId.Value).ToList();
-        SelectedQuantities = recipe.Ingredients.Select(x => x.Quantity).ToList();
-        SelectedUnitIds = recipe.Ingredients.Select(x => x.Unit).Select(x => x.UnitId.Value).ToList();
+        SelectedArticleIds = recipe.Ingredients.Select(ingredient => ingredient.Article.ArticleId.Value).ToList();
+        SelectedQuantities = recipe.Ingredients.Select(ingredient => ingredient.Quantity).ToList();
+        SelectedUnitIds = recipe.Ingredients.Select(ingredient => ingredient.Unit.UnitId.Value).ToList();
         _recipeModel.RecipeId = recipe.RecipeId.Value;
         await ScrollToTopAsync();
     }

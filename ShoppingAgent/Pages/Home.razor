@@ -249,7 +249,7 @@
         var sb = new System.Text.StringBuilder();
         foreach (var message in Agent.Messages)
         {
-            var role = message.Role == "user" ? "User" : "Assistant";
+            var role = message.Role == "user" ? "👤 User" : "🤖 Assistant";
             sb.AppendLine($"{role}:");
             sb.AppendLine(message.Content);
             sb.AppendLine();
@@ -277,7 +277,7 @@
             return;
         }
 
-        _userInput = string.Join("\n", ingredients.Select(i => i.Text));
+        _userInput = string.Join("\n", ingredients.Select(ingredient => ingredient.Text));
     }
 
     private async Task ScrollToBottomAsync()

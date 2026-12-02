@@ -698,7 +698,7 @@ public class HomePageTests
         // Assert - clipboard write invoked with both messages, and feedback icon toggles
         var invocation = ctx.JSInterop.VerifyInvoke("navigator.clipboard.writeText");
         var copiedText = invocation.Arguments[0]?.ToString() ?? string.Empty;
-        copiedText.Should().Contain("Hello").And.Contain("Hi there");
+        copiedText.Should().Be($"👤 User:{Environment.NewLine}Hello{Environment.NewLine}{Environment.NewLine}🤖 Assistant:{Environment.NewLine}Hi there{Environment.NewLine}{Environment.NewLine}");
     }
 
     [Test]

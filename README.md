@@ -47,11 +47,13 @@ The `ShoppingAgent` feature slice follows modern .NET patterns throughout (stron
 ### Run
 
 ```bash
+dotnet tool restore
+dotnet libman restore
 dotnet user-secrets set "LlmClient:ApiKey" "<your-mistral-api-key>" --project ShopAndEat
 dotnet run --project ShopAndEat
 ```
 
-The app listens on the port configured in `ShopAndEat/Properties/launchSettings.json`. On first start it creates a SQLite database at the path configured under `ConnectionStrings:SQLite`.
+Bootstrap and Lucide assets are pinned in `libman.json` and restored by LibMan. The app listens on the port configured in `ShopAndEat/Properties/launchSettings.json`. On first start it creates a SQLite database at the path configured under `ConnectionStrings:SQLite`.
 
 ### Test
 

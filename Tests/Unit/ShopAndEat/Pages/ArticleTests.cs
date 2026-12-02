@@ -254,7 +254,7 @@ public class ArticleTests : BunitContext
     }
 
     [Test]
-    public async Task EditExistingArticle_WhileCreating_ShouldReplaceTheNewArticleEditor()
+    public async Task EditExistingArticle_WhileCreating_ShouldKeepTheNewArticleDraft()
     {
         // Arrange
         var articleGroup = new ExistingArticleGroupDto(new global::DataLayer.EfClasses.ArticleGroupId(1), "Vegetables");
@@ -263,17 +263,21 @@ public class ArticleTests : BunitContext
         var cut = Render<Article>();
         OpenNewArticleEditor(cut);
 
+        var editButton = cut.Find("[data-testid='edit-article-button-1']");
+
         // Act
-        await cut.Find("[data-testid='edit-article-button-1']").ClickAsync();
+        await editButton.ClickAsync();
 
         // Assert
+        editButton.HasAttribute("disabled").Should().BeTrue();
         cut.FindAll("form").Should().ContainSingle();
-        cut.FindAll("[data-testid='article-row-new']").Should().BeEmpty();
-        cut.Find("[data-testid='article-row-1'] [data-testid='article-name-input']").GetAttribute("value").Should().Be("Tomato");
+        cut.FindAll("[data-testid='article-row-new']").Should().ContainSingle();
+        cut.Find("[data-testid='article-row-new'] [data-testid='article-name-input']").GetAttribute("value").Should().BeNullOrEmpty();
+        await _articleService.DidNotReceive().UpdateArticleAsync(Arg.Any<ExistingArticleDto>());
     }
 
     [Test]
-    public void AddButton_WhileEditingExistingArticle_ShouldSwitchToNewArticleEditor()
+    public void AddButton_WhileEditingExistingArticle_ShouldKeepTheExistingArticleDraft()
     {
         // Arrange
         var articleGroup = new ExistingArticleGroupDto(new global::DataLayer.EfClasses.ArticleGroupId(1), "Vegetables");
@@ -283,12 +287,60 @@ public class ArticleTests : BunitContext
         cut.Find("[data-testid='edit-article-button-1']").Click();
 
         // Act
-        OpenNewArticleEditor(cut);
+        cut.Find("[data-testid='article-add-button']").Click();
 
         // Assert
         cut.FindAll("form").Should().ContainSingle();
-        cut.Find("[data-testid='article-row-new'] [data-testid='article-name-input']").GetAttribute("value").Should().BeNullOrEmpty();
-        cut.Find("[data-testid='edit-article-button-1']").Should().NotBeNull();
+        cut.FindAll("[data-testid='article-row-new']").Should().BeEmpty();
+        cut.Find("[data-testid='article-row-1'] [data-testid='article-name-input']").GetAttribute("value").Should().Be("Tomato");
+        cut.Find("[data-testid='article-add-button']").HasAttribute("disabled").Should().BeTrue();
+    }
+
+    [Test]
+    public async Task SavingEditedArticle_ShouldKeepTheDraftLockedUntilPersistenceCompletes()
+    {
+        // Arrange
+        var articleGroup = new ExistingArticleGroupDto(new global::DataLayer.EfClasses.ArticleGroupId(1), "Vegetables");
+        var articles = new[]
+        {
+            new ExistingArticleDto(new global::DataLayer.EfClasses.ArticleId(1), "Tomato", articleGroup, false),
+            new ExistingArticleDto(new global::DataLayer.EfClasses.ArticleId(2), "Cucumber", articleGroup, false),
+        };
+        var saveCompletion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _articleService.GetAllArticlesAsync().Returns(GetResult(articles));
+        _articleGroupService.GetAllArticleGroupsAsync().Returns(GetResult([articleGroup]));
+        _articleService.UpdateArticleAsync(Arg.Any<ExistingArticleDto>(), Arg.Any<CancellationToken>())
+            .Returns(saveCompletion.Task);
+        var cut = Render<Article>();
+        await cut.Find("[data-testid='edit-article-button-1']").ClickAsync();
+        await cut.Find("[data-testid='article-name-input']").ChangeAsync("Cherry tomato");
+
+        // Act
+        var saveTask = cut.Find("form").SubmitAsync();
+
+        await cut.WaitForAssertionAsync(() =>
+        {
+            cut.Find("[data-testid='article-name-input']").HasAttribute("disabled").Should().BeTrue();
+            cut.Find("[data-testid='article-cancel-button']").HasAttribute("disabled").Should().BeTrue();
+            cut.Find("[data-testid='article-save-button']").HasAttribute("disabled").Should().BeTrue();
+            cut.Find("[data-testid='article-add-button']").HasAttribute("disabled").Should().BeTrue();
+            cut.Find("[data-testid='edit-article-button-2']").HasAttribute("disabled").Should().BeTrue();
+            cut.Find("[data-testid='delete-article-button-2']").HasAttribute("disabled").Should().BeTrue();
+        });
+
+        await cut.Find("[data-testid='article-cancel-button']").ClickAsync();
+        await cut.Find(".article-form").KeyDownAsync(Key.Escape);
+        await cut.Find("[data-testid='edit-article-button-2']").ClickAsync();
+        await cut.Find("form").SubmitAsync();
+
+        // Assert
+        cut.Find("[data-testid='article-row-1'] [data-testid='article-name-input']").GetAttribute("value").Should().Be("Cherry tomato");
+        await _articleService.Received(1).UpdateArticleAsync(
+            Arg.Is<ExistingArticleDto>(article => article.Name == "Cherry tomato"));
+
+        saveCompletion.SetResult();
+        await saveTask;
+        cut.FindAll("form").Should().BeEmpty();
     }
 
     [Test]
@@ -434,7 +486,7 @@ public class ArticleTests : BunitContext
         // Assert
         var buttons = cut.FindAll("button.btn");
         buttons.Should().NotBeEmpty();
-        var deleteButton = buttons.FirstOrDefault(b => b.QuerySelector(".icon-trash") is not null);
+        var deleteButton = buttons.FirstOrDefault(button => button.QuerySelector(".icon-trash") is not null);
         deleteButton.Should().NotBeNull();
     }
 
@@ -453,7 +505,7 @@ public class ArticleTests : BunitContext
 
         // Assert
         var buttons = cut.FindAll("button.btn");
-        var editButton = buttons.FirstOrDefault(b => b.QuerySelector(".icon-pencil") is not null);
+        var editButton = buttons.FirstOrDefault(button => button.QuerySelector(".icon-pencil") is not null);
         editButton.Should().NotBeNull();
     }
 
@@ -613,7 +665,7 @@ public class ArticleTests : BunitContext
         var cut = Render<Article>();
 
         // Act
-        var deleteButton = cut.FindAll("button.btn").FirstOrDefault(b => b.QuerySelector(".icon-trash") is not null);
+        var deleteButton = cut.FindAll("button.btn").FirstOrDefault(button => button.QuerySelector(".icon-trash") is not null);
         if (deleteButton is not null)
         {
             await deleteButton.ClickAsync();
@@ -713,7 +765,7 @@ public class ArticleTests : BunitContext
         _articleGroupService.GetAllArticleGroupsAsync().Returns(GetResult(new[] { articleGroup }));
 
         var cut = Render<Article>();
-        var editButton = cut.FindAll("button.btn").First(b => b.QuerySelector(".icon-pencil") is not null);
+        var editButton = cut.FindAll("button.btn").First(button => button.QuerySelector(".icon-pencil") is not null);
         await editButton.ClickAsync();
         cut.Render();
 

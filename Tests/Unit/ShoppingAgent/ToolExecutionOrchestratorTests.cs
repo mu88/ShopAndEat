@@ -415,7 +415,7 @@ public class ToolExecutionOrchestratorTests
         var response = new ChatResponse([new ChatMessage(ChatRole.Assistant, [toolCallContent])]);
 
         _dispatcherMock.GroupConsecutiveToolCalls(Arg.Any<List<FunctionCallContent>>())
-            .Returns([("clarification", "Clarification Needed", "question-mark", [toolCallContent])]);
+            .Returns([("clarification", "Clarification Needed", "circle-help", [toolCallContent])]);
         _dispatcherMock.FormatArgs(Arg.Any<IDictionary<string, object?>>()).Returns("pending_items=Garlic, Muesli");
         _dispatcherMock.DispatchAsync(Arg.Any<FunctionCallContent>(), "coop", Arg.Any<CancellationToken>())
             .Returns(("AWAITING CLARIFICATION.", true));
@@ -455,7 +455,7 @@ public class ToolExecutionOrchestratorTests
         var mixedResponse = new ChatResponse([new ChatMessage(ChatRole.Assistant, mixedContents)]);
 
         _dispatcherMock.GroupConsecutiveToolCalls(Arg.Any<List<FunctionCallContent>>())
-            .Returns([("clarification", "Clarification Needed", "question-mark", [toolCallContent])]);
+            .Returns([("clarification", "Clarification Needed", "circle-help", [toolCallContent])]);
         _dispatcherMock.FormatArgs(Arg.Any<IDictionary<string, object?>>()).Returns("pending_items=Garlic");
         _dispatcherMock.DispatchAsync(Arg.Any<FunctionCallContent>(), "coop", Arg.Any<CancellationToken>())
             .Returns(("AWAITING CLARIFICATION.", true));

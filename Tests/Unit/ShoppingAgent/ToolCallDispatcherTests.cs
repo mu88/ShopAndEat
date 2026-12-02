@@ -459,7 +459,7 @@ public class ToolCallDispatcherTests
         groups.Should().HaveCount(2);
         groups[0].Key.Should().Be("clarify");
         groups[0].Label.Should().Be("Clarification Needed");
-        groups[0].Icon.Should().Be("question-mark");
+        groups[0].Icon.Should().Be("circle-help");
         groups[1].Key.Should().Be("workflow");
         groups[1].Label.Should().Be("Shopping Plan");
         groups[1].Icon.Should().Be("clipboard");
@@ -524,14 +524,15 @@ public class ToolCallDispatcherTests
 
     [TestCase("search_products", "search", "Product Search", "search")]
     [TestCase("get_product_details", "search", "Product Search", "search")]
-    [TestCase("add_to_cart", "cart", "Shopping Cart", "cart")]
-    [TestCase("remove_from_cart", "cart", "Shopping Cart", "cart")]
-    [TestCase("get_cart_contents", "cart", "Shopping Cart", "cart")]
-    [TestCase("navigate_to_cart", "cart", "Shopping Cart", "cart")]
+    [TestCase("add_to_cart", "cart", "Shopping Cart", "shopping-cart")]
+    [TestCase("remove_from_cart", "cart", "Shopping Cart", "shopping-cart")]
+    [TestCase("get_cart_contents", "cart", "Shopping Cart", "shopping-cart")]
+    [TestCase("navigate_to_cart", "cart", "Shopping Cart", "shopping-cart")]
     [TestCase("save_preference", "prefs", "Preferences", "hard-drive")]
     [TestCase("delete_preference", "prefs", "Preferences", "hard-drive")]
     [TestCase("get_preferences", "prefs", "Preferences", "hard-drive")]
     [TestCase("verify_shopping_list", "verify", "Cart Verification", "circle-check")]
+    [TestCase("request_clarification", "clarify", "Clarification Needed", "circle-help")]
     [TestCase("completely_unknown", "other", "Processing", "wrench")]
     public void GetToolGroup_ReturnsCorrectGroup(string toolName, string expectedKey, string expectedLabel, string expectedIcon)
     {
