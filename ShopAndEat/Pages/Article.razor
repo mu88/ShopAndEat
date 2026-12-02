@@ -76,9 +76,9 @@
             <InputText id="article-name" class="form-control article-form-name" placeholder="Name" aria-label="Name" @bind-Value="_articleModel.ArticleName" disabled="@_isSaving" data-testid="article-name-input" @ref="_articleNameInput"/>
             <InputSelect id="article-group" class="form-select article-form-group" aria-label="Article Group" @bind-Value="_articleModel.ArticleGroupName" disabled="@_isSaving" data-testid="article-group-select">
                 <option>—</option>
-                @foreach (var articleGroup in ArticleGroups.OrderBy(articleGroup => articleGroup.Name))
+                @foreach (var articleGroupName in ArticleGroups.Select(articleGroup => articleGroup.Name).OrderBy(articleGroupName => articleGroupName))
                 {
-                    <option value="@articleGroup.Name">@articleGroup.Name</option>
+                    <option value="@articleGroupName">@articleGroupName</option>
                 }
             </InputSelect>
             <InputCheckbox id="article-is-inventory" class="btn-check" @bind-Value="_articleModel.IsInventory" disabled="@_isSaving" data-testid="article-is-inventory-checkbox"/>
@@ -203,11 +203,6 @@
 
     private async Task DeleteArticleAsync(int articleId)
     {
-        if (IsEditorInteractionLocked)
-        {
-            return;
-        }
-
         _saveSucceeded = false;
         await ArticleService.DeleteArticleAsync(new DeleteArticleDto(new ArticleId(articleId)));
         await LoadArticlesAsync();

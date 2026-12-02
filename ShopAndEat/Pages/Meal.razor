@@ -109,9 +109,9 @@ else
             Recipe:
             <select class="form-select" @onchange="SelectedRecipeChanged" data-testid="meal-recipe-select">
                 <option>Choose Recipe...</option>
-                @foreach (var recipe in Recipes.OrderBy(recipe => recipe.Name))
+                @foreach (var recipeName in Recipes.Select(recipe => recipe.Name).OrderBy(recipeName => recipeName))
                 {
-                    <option value="@recipe.Name">@recipe.Name</option>
+                    <option value="@recipeName">@recipeName</option>
                 }
             </select>
         </label>
@@ -121,9 +121,9 @@ else
             Meal type:
             <InputSelect class="form-select" @bind-Value="_mealModel.MealTypeName" data-testid="meal-type-select">
                 <option>Choose Meal Type...</option>
-                @foreach (var mealType in MealTypes.OrderBy(mealType => mealType.Name))
+                @foreach (var mealTypeName in MealTypes.Select(mealType => mealType.Name).OrderBy(mealTypeName => mealTypeName))
                 {
-                    <option value="@mealType.Name">@mealType.Name</option>
+                    <option value="@mealTypeName">@mealTypeName</option>
                 }
             </InputSelect>
         </label>

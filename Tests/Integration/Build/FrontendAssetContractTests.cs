@@ -36,7 +36,7 @@ public partial class FrontendAssetContractTests
         var repositoryRoot = FindRepositoryRoot();
         var lucideDirectory = Path.Combine(repositoryRoot, "ShopAndEat", "wwwroot", "css", "lucide");
         var css = File.ReadAllText(Path.Combine(repositoryRoot, "ShopAndEat", "wwwroot", "css", "lucide.css"));
-        var referencedFiles = LucideFileRegex().Matches(css)
+        var referencedFiles = LucideFileRegex.Matches(css)
             .Select(match => match.Groups["file"].Value)
             .ToList();
         var toolNames = new[]
@@ -126,5 +126,5 @@ public partial class FrontendAssetContractTests
     }
 
     [GeneratedRegex(@"url\('lucide/(?<file>[^']+)'\)", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
-    private static partial Regex LucideFileRegex();
+    private static partial Regex LucideFileRegex { get; }
 }
