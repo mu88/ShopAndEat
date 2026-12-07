@@ -37,7 +37,7 @@ public class SystemTestsFixture
     // entirely, so the pre-seeded file is mapped there instead, with the app's own connection string
     // overridden (via "ConnectionStrings__SQLite") to match.
     //
-    // WithResourceMapping(FileInfo, string, ...) copies the source file INTO the given target
+    // WithResourceMapping(FilePath, DirectoryPath, ...) copies the source file INTO the given target
     // directory, keeping the source's own file name (it does not accept a full target file path) -
     // so the host-side seeded file must itself be named exactly "ShopAndEat.db" (see
     // CreateSeededDatabaseFileAsync), or it would land under a different name/an unexpected nested
@@ -229,8 +229,8 @@ public class SystemTestsFixture
             .WithNetworkAliases(AppNetworkAlias)
             .WithPortBinding(int.Parse(AppContainerPort, CultureInfo.InvariantCulture), assignRandomHostPort: true)
             .WithResourceMapping(
-                new FileInfo(seededDbFilePath),
-                AppDbDirectoryInContainer,
+                FilePath.Of(Path.GetFullPath(seededDbFilePath)),
+                DirectoryPath.Of(AppDbDirectoryInContainer),
                 AppContainerUid,
                 AppContainerUid,
                 UnixFileModes.UserRead | UnixFileModes.UserWrite)
