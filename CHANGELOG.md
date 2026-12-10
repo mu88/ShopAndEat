@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [versionize](https://github.com/versionize/versionize) for commit guidelines.
 
+<a name="7.0.1"></a>
+## [7.0.1](https://www.github.com/mu88/ShopAndEat/releases/tag/7.0.1) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* keep Razor component types resolvable for Stryker ([c3469b2](https://www.github.com/mu88/ShopAndEat/commit/c3469b238d7d7b8c97f9d2b9e682a56e85524328))
+* resolve Sonar analyzer regressions ([397792b](https://www.github.com/mu88/ShopAndEat/commit/397792b10afe9180dd21b86266de2f9ea53b699d))
+* update .NET runtime security patch ([fea2344](https://www.github.com/mu88/ShopAndEat/commit/fea23445309005d56958f62b40300ac2c80b407b))
+* upgrade Stryker and retire Razor compatibility code ([8510a4e](https://www.github.com/mu88/ShopAndEat/commit/8510a4e04c170dd852a86a07e4a4022dc2badcb7))
+
+### ♻️ Refactors
+
+* remove redundant tool result guards ([5ee0e09](https://www.github.com/mu88/ShopAndEat/commit/5ee0e0923f5d0204a88f91aec7219e221de97da5))
+
+### 🔧 Chores
+
+* **deps:** update all dependencies ([e61f39c](https://www.github.com/mu88/ShopAndEat/commit/e61f39cfbb682a57c3482434f04cbcf0e382f84e))
+
 <a name="7.0.0"></a>
 ## [7.0.0](https://www.github.com/mu88/ShopAndEat/releases/tag/7.0.0) (2026-11-26)
 
