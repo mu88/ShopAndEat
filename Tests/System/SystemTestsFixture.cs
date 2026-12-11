@@ -63,6 +63,7 @@ public class SystemTestsFixture
     public static IBrowser Browser { get; private set; } = null!;
 
     private CancellationTokenSource _cancellationTokenSource = null!;
+    private bool _cleanupCompleted;
     private INetwork? _network;
     private IContainer? _appContainer;
     private PlaywrightSession? _playwrightSession;
@@ -121,13 +122,6 @@ public class SystemTestsFixture
         return tempDbPath;
     }
 
-    private static async Task<INetwork> CreateNetworkAsync(CancellationToken cancellationToken)
-    {
-        var network = new NetworkBuilder().Build();
-        await network.CreateAsync(cancellationToken);
-        return network;
-    }
-
     private static async Task CleanupAppImageAsync(IContainer container, CancellationToken cancellationToken)
     {
         var imageName = container.Image.FullName;
@@ -144,32 +138,32 @@ public class SystemTestsFixture
         }
     }
 
+    private static async Task<INetwork> CreateNetworkAsync(CancellationToken cancellationToken)
+    {
+        var network = new NetworkBuilder().Build();
+        await network.CreateAsync(cancellationToken);
+        return network;
+    }
+
     private string? _seededDbFilePath;
 
     [OneTimeSetUp]
     public async Task OneTimeSetUp()
     {
-        // 10 minutes to cover: Docker image publish/build, container startups, and pulling the ~1-2GB Playwright image.
+        // 10 minutes to cover Docker image build, container startups, and the Playwright image.
         _cancellationTokenSource = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+        _cleanupCompleted = false;
 
         try
         {
             var imageTag = $"0.0.0-system-test-{DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture)}";
 
-            // The network must exist before anything that attaches to it (app container, Playwright
-            // container), but is itself cheap/fast to create - so create it first, then fan out
-            // everything that can run concurrently from there: the app image build, the DB seeding,
-            // and the Playwright container start (which only needs the network, NOT the app image or
-            // DB - unlike the app container). The app container alone must wait for all three
-            // prerequisites (network + image + seeded DB file).
             _network = await CreateNetworkAsync(_cancellationTokenSource.Token);
-
             await StartRemainingInfrastructureAsync(imageTag);
 
             var appHostPort = _appContainer!.GetMappedPublicPort(int.Parse(AppContainerPort, CultureInfo.InvariantCulture));
             AppBaseAddress = new Uri($"http://localhost:{appHostPort}/shopAndEat");
             AppInternalAddress = new Uri($"http://{AppNetworkAlias}:{AppContainerPort}/shopAndEat");
-
             Browser = _playwrightSession!.Browser;
         }
         catch
@@ -179,15 +173,12 @@ public class SystemTestsFixture
         }
     }
 
-    // Runs the app image build, the DB seeding, and the Playwright container start concurrently (all
-    // three only depend on the already-created network, not on each other), then starts the app
-    // container once its own prerequisites (image + seeded DB file) are ready. Field assignment
-    // happens in a finally block (not after WhenAll succeeds) so that any resource created by a task
-    // that DID succeed is still tracked for Cleanup(), even if a sibling task failed and WhenAll threw.
+    // Runs the app image build, DB seeding, and Playwright startup concurrently, then starts the app
+    // container once all prerequisites are ready.
     private async Task StartRemainingInfrastructureAsync(string imageTag)
     {
         var imageBuildTask = BuildDockerImageOfAppAsync(imageTag);
-        var seedDbTask = CreateSeededDatabaseFileAsync(_cancellationTokenSource.Token);
+        var seedDbTask = CreateSeededDatabaseFileAsync(_cancellationTokenSource!.Token);
         var playwrightSessionTask = PlaywrightSession.StartAsync(
             PlaywrightImages.GetServerImageTag(),
             _network!,
@@ -221,7 +212,6 @@ public class SystemTestsFixture
 
     private async Task<IContainer> StartAppContainerAsync(string containerImageTag, string seededDbFilePath)
     {
-        Console.WriteLine("Building and starting Docker network");
         Console.WriteLine("Building and starting app container");
 
         var container = new ContainerBuilder($"shopandeat:{containerImageTag}-chiseled")
@@ -240,7 +230,7 @@ public class SystemTestsFixture
                     strategy => strategy.WithTimeout(TimeSpan.FromSeconds(30))))
             .Build();
 
-        await container.StartAsync(_cancellationTokenSource.Token);
+        await container.StartAsync(_cancellationTokenSource!.Token);
         Console.WriteLine("App container started");
 
         return container;
@@ -248,6 +238,12 @@ public class SystemTestsFixture
 
     private async Task Cleanup()
     {
+        if (_cleanupCompleted)
+        {
+            return;
+        }
+
+        _cleanupCompleted = true;
         await _cancellationTokenSource.CancelAsync();
 
         // Cleanup must use its own token: the token above is deliberately cancelled to stop any

@@ -7,71 +7,94 @@
 @using ShopAndEat.Models
 @inject IArticleService ArticleService
 @inject IArticleGroupService ArticleGroupService
-@inject IJSRuntime Js
 @* TODO mu88: Build translator *@
 
-<EditForm Model="@_articleModel" OnSubmit="HandleSubmitAsync" FormName="ArticleForm">
-    <DataAnnotationsValidator/>
-    <ValidationSummary/>
+@if (_saveSucceeded)
+{
+    <div class="alert alert-success mt-3 mb-0" role="status" data-testid="article-save-status">Saved!</div>
+}
 
-    <p>
-        <label>
-            Name:
-            <InputText @bind-Value="_articleModel.ArticleName" data-testid="article-name-input"/>
-        </label>
-    </p>
-    <p>
-        <label>
-            Article Group:
-            <InputSelect @bind-Value="_articleModel.ArticleGroupName" data-testid="article-group-select">
-                <option>Choose Article Group...</option>
-                @foreach (var articleGroup in ArticleGroups.OrderBy(x => x.Name))
-                {
-                    <option value="@articleGroup.Name">@articleGroup.Name</option>
-                }
-            </InputSelect>
-        </label>
-    </p>
-    <p>
-        <label>
-            Is Inventory:
-            <InputCheckbox @bind-Value="_articleModel.IsInventory" data-testid="article-is-inventory-checkbox"/>
-        </label>
-    </p>
+<div class="article-grid mt-3 @(IsEditing ? "article-grid-busy" : null)" role="list" aria-label="Articles" data-testid="article-list">
+    @if (_isCreating)
+    {
+        <div class="article-item article-item-editing" role="listitem" data-testid="article-row-new">
+            <EditForm Model="@_articleModel" OnSubmit="HandleSubmitAsync" FormName="ArticleForm-new" class="w-100">
+                <DataAnnotationsValidator/>
+                <ValidationSummary/>
 
-    <button type="submit" data-testid="article-save-button">Save</button>
-</EditForm>
-
-<table class="table table-striped">
-    <caption>Articles</caption>
-    <thead>
-        <tr>
-            <th scope="col">Name</th>
-            <th scope="col">Article Group</th>
-            <th scope="col">Is Inventory</th>
-            <th scope="col"/>
-            <th scope="col"/>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var article in Articles)
+                @ArticleEditor
+            </EditForm>
+        </div>
+    }
+    else
+    {
+        <div role="listitem" class="article-add-slot">
+            <button type="button" class="article-item article-add" @onclick="StartCreate" disabled="@IsEditorInteractionLocked" data-testid="article-add-button" title="New article" aria-label="New article">
+                <span class="icon icon-plus" aria-hidden="true"></span>
+            </button>
+        </div>
+    }
+    @foreach (var article in Articles)
+    {
+        @if (_articleModel.ArticleId == article.ArticleId.Value)
         {
-            <tr data-testid="article-row-@article.ArticleId.Value">
-                <td>@article.Name</td>
-                <td>@article.ArticleGroup.Name</td>
-                <td>@article.IsInventory</td>
-                <td>
-                    <button class="btn btn-primary" @onclick="@(_ => DeleteArticleAsync(article.ArticleId.Value))" data-testid="delete-article-button-@article.ArticleId.Value">❌</button>
-                </td>
-                <td>
-                    <button class="btn btn-primary" @onclick="@(_ => EditArticleAsync(article.ArticleId.Value))" data-testid="edit-article-button-@article.ArticleId.Value">🖊</button>
-                </td>
-            </tr>
+            <div class="article-item article-item-editing" role="listitem" data-testid="article-row-@article.ArticleId.Value">
+                <EditForm Model="@_articleModel" OnSubmit="HandleSubmitAsync" FormName="@($"ArticleForm-{article.ArticleId.Value}")" class="w-100">
+                    <DataAnnotationsValidator/>
+                    <ValidationSummary/>
+
+                    @ArticleEditor
+                </EditForm>
+            </div>
         }
-    </tbody>
-</table>
+        else
+        {
+            <div class="article-item @(article.ArticleId.Value == _articleToReveal ? "article-item-highlight" : null)" role="listitem" tabindex="-1" data-testid="article-row-@article.ArticleId.Value" @ref="_articleElements[article.ArticleId.Value]">
+                <div class="article-text">
+                    <div class="fw-semibold text-truncate lh-sm">@article.Name</div>
+                    <div class="small text-muted text-truncate lh-sm">@article.ArticleGroup.Name</div>
+                </div>
+                @if (article.IsInventory)
+                {
+                    <span class="icon icon-shelving-unit text-primary" role="img" title="Inventory" aria-label="Inventory"></span>
+                }
+                <button class="btn btn-sm btn-link text-secondary p-1" @onclick="@(_ => EditArticle(article.ArticleId.Value))" disabled="@IsEditorInteractionLocked" data-testid="edit-article-button-@article.ArticleId.Value" title="Edit article" aria-label="Edit article">
+                    <span class="icon icon-pencil" aria-hidden="true"></span>
+                </button>
+                <button class="btn btn-sm btn-link text-danger p-1" @onclick="@(_ => DeleteArticleAsync(article.ArticleId.Value))" disabled="@IsEditorInteractionLocked" data-testid="delete-article-button-@article.ArticleId.Value" title="Delete article" aria-label="Delete article">
+                    <span class="icon icon-trash" aria-hidden="true"></span>
+                </button>
+            </div>
+        }
+    }
+</div>
 
 @code {
+
+    private RenderFragment ArticleEditor =>
+        @<div class="article-form" @onkeydown="OnEditorKeyDown">
+            <InputText id="article-name" class="form-control article-form-name" placeholder="Name" aria-label="Name" @bind-Value="_articleModel.ArticleName" disabled="@_isSaving" data-testid="article-name-input" @ref="_articleNameInput"/>
+            <InputSelect id="article-group" class="form-select article-form-group" aria-label="Article Group" @bind-Value="_articleModel.ArticleGroupName" disabled="@_isSaving" data-testid="article-group-select">
+                <option>—</option>
+                @foreach (var articleGroupName in ArticleGroups.Select(articleGroup => articleGroup.Name).OrderBy(articleGroupName => articleGroupName))
+                {
+                    <option value="@articleGroupName">@articleGroupName</option>
+                }
+            </InputSelect>
+            <InputCheckbox id="article-is-inventory" class="btn-check" @bind-Value="_articleModel.IsInventory" disabled="@_isSaving" data-testid="article-is-inventory-checkbox"/>
+            <label class="btn btn-outline-primary article-form-button @(_isSaving ? "disabled" : null)" for="article-is-inventory" title="Inventory" aria-label="Inventory">
+                <span class="icon icon-shelving-unit" aria-hidden="true"></span>
+            </label>
+            @if (IsEditing)
+            {
+                <button type="button" class="btn btn-outline-secondary article-form-button" @onclick="CancelEdit" disabled="@_isSaving" data-testid="article-cancel-button" title="Cancel" aria-label="Cancel">
+                    <span class="icon icon-x" aria-hidden="true"></span>
+                </button>
+            }
+            <button type="submit" class="btn btn-primary article-form-button" disabled="@_isSaving" data-testid="article-save-button" title="Save" aria-label="Save">
+                <span class="icon icon-check" aria-hidden="true"></span>
+            </button>
+        </div>;
 
     /// <inheritdoc />
     protected override async Task OnInitializedAsync()
@@ -99,41 +122,140 @@
 
     private async Task HandleSubmitAsync()
     {
-        if (_articleModel.ArticleId == default)
+        if (_isSaving)
         {
-            var newArticle = new NewArticleDto(_articleModel.ArticleName, ArticleGroups.Single(x => x.Name == _articleModel.ArticleGroupName), _articleModel.IsInventory);
-            await ArticleService.CreateArticleAsync(newArticle);
-        }
-        else
-        {
-            var updatedArticle = new ExistingArticleDto(new ArticleId(_articleModel.ArticleId), _articleModel.ArticleName, ArticleGroups.Single(x => x.Name == _articleModel.ArticleGroupName), _articleModel.IsInventory);
-            await ArticleService.UpdateArticleAsync(updatedArticle);
-            _articleModel.ArticleId = default;
+            return;
         }
 
-        await ShowSaveConfirmationAsync();
+        _isSaving = true;
+        try
+        {
+            int savedArticleId;
+            if (_articleModel.ArticleId == default)
+            {
+                var newArticle = new NewArticleDto(_articleModel.ArticleName, ArticleGroups.Single(articleGroup => articleGroup.Name == _articleModel.ArticleGroupName), _articleModel.IsInventory);
+                var createdArticle = await ArticleService.CreateArticleAsync(newArticle);
+                savedArticleId = createdArticle.ArticleId.Value;
+            }
+            else
+            {
+                var updatedArticle = new ExistingArticleDto(new ArticleId(_articleModel.ArticleId), _articleModel.ArticleName, ArticleGroups.Single(articleGroup => articleGroup.Name == _articleModel.ArticleGroupName), _articleModel.IsInventory);
+                await ArticleService.UpdateArticleAsync(updatedArticle);
+                savedArticleId = updatedArticle.ArticleId.Value;
+            }
 
-        await LoadArticlesAsync();
+            ResetEditor();
+            await LoadArticlesAsync();
+            _articleToReveal = savedArticleId;
+            _saveSucceeded = true;
+        }
+        finally
+        {
+            _isSaving = false;
+        }
     }
 
-    private async Task ShowSaveConfirmationAsync() => await Js.InvokeVoidAsync("window.alert", "Saved!");
+    private bool _isCreating;
+
+    private bool IsEditing => _isCreating || _articleModel.ArticleId != default;
+
+    private bool IsEditorInteractionLocked => _isSaving || IsEditing;
+
+    private void StartCreate()
+    {
+        if (IsEditorInteractionLocked)
+        {
+            return;
+        }
+
+        ResetEditor();
+        _isCreating = true;
+        _focusEditor = true;
+        _saveSucceeded = false;
+    }
+
+    private void CancelEdit()
+    {
+        if (_isSaving)
+        {
+            return;
+        }
+
+        ResetEditor();
+    }
+
+    private void ResetEditor()
+    {
+        _isCreating = false;
+        _articleModel.ArticleId = default;
+        _articleModel.ArticleName = string.Empty;
+        _articleModel.IsInventory = false;
+        _articleModel.ArticleGroupName = Articles.FirstOrDefault()?.ArticleGroup.Name ?? string.Empty;
+    }
+
+    private void OnEditorKeyDown(KeyboardEventArgs args)
+    {
+        if (!_isSaving && string.Equals(args.Key, "Escape", StringComparison.Ordinal))
+        {
+            CancelEdit();
+        }
+    }
 
     private async Task DeleteArticleAsync(int articleId)
     {
+        _saveSucceeded = false;
         await ArticleService.DeleteArticleAsync(new DeleteArticleDto(new ArticleId(articleId)));
         await LoadArticlesAsync();
     }
 
-    private async Task EditArticleAsync(int articleId)
+    private void EditArticle(int articleId)
     {
-        var article = Articles.Single(x => x.ArticleId.Value == articleId);
+        if (IsEditorInteractionLocked)
+        {
+            return;
+        }
+
+        var article = Articles.Single(article => article.ArticleId.Value == articleId);
+        _isCreating = false;
+        _focusEditor = true;
+        _saveSucceeded = false;
         _articleModel.ArticleId = article.ArticleId.Value;
         _articleModel.ArticleName = article.Name;
         _articleModel.ArticleGroupName = article.ArticleGroup.Name;
         _articleModel.IsInventory = article.IsInventory;
-        await ScrollToTopAsync();
     }
 
-    private async Task ScrollToTopAsync() => await Js.InvokeVoidAsync("window.scrollTo", 0, 0);
+    private InputText _articleNameInput = null!;
 
+    private readonly Dictionary<int, ElementReference> _articleElements = [];
+
+    private bool _focusEditor;
+
+    private int? _articleToReveal;
+
+    private bool _saveSucceeded;
+
+    private bool _isSaving;
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        if (_focusEditor)
+        {
+            _focusEditor = false;
+            await _articleNameInput.Element!.Value.FocusAsync();
+        }
+
+        if (_articleToReveal is { } articleId)
+        {
+            _articleToReveal = null;
+            if (Articles.Any(article => article.ArticleId.Value == articleId) &&
+                _articleElements.TryGetValue(articleId, out var articleElement))
+            {
+                await articleElement.FocusAsync();
+            }
+        }
+    }
 }

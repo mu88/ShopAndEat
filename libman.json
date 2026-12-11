@@ -14,23 +14,53 @@
             "bootstrap.min.css",
             "bootstrap.min.css.map"
           ]
+        },
+        {
+          "root": "dist/js",
+          "destination": "ShopAndEat/wwwroot/js/bootstrap",
+          "files": [
+            "bootstrap.bundle.min.js",
+            "bootstrap.bundle.min.js.map"
+          ]
         }
       ]
     },
     {
-      "library": "open-iconic@1.1.1",
-      "provider": "jsdelivr",
-      "destination": "ShopAndEat/wwwroot/css/open-iconic",
-      "files": [
-        "font/css/open-iconic-bootstrap.min.css",
-        "font/fonts/open-iconic.eot",
-        "font/fonts/open-iconic.otf",
-        "font/fonts/open-iconic.svg",
-        "font/fonts/open-iconic.ttf",
-        "font/fonts/open-iconic.woff",
-        "README.md",
-        "FONT-LICENSE",
-        "ICON-LICENSE"
+      "library": "lucide-static@1.86.0",
+      "destination": "ShopAndEat/wwwroot/css/lucide",
+      "fileMappings": [
+        {
+          "root": "icons",
+          "destination": "ShopAndEat/wwwroot/css/lucide",
+          "files": [
+            "arrow-right.svg",
+            "arrow-up-down.svg",
+            "can.svg",
+            "check.svg",
+            "circle-check.svg",
+            "circle-help.svg",
+            "clipboard.svg",
+            "cloud-download.svg",
+            "cooking-pot.svg",
+            "hard-drive.svg",
+            "link.svg",
+            "map-pin.svg",
+            "message-square.svg",
+            "pencil.svg",
+            "plus.svg",
+            "refresh-cw.svg",
+            "search.svg",
+            "shelving-unit.svg",
+            "shopping-cart.svg",
+            "square.svg",
+            "trash.svg",
+            "triangle-alert.svg",
+            "user.svg",
+            "utensils.svg",
+            "wrench.svg",
+            "x.svg"
+          ]
+        }
       ]
     }
   ]

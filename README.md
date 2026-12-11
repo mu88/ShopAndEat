@@ -47,6 +47,8 @@ The `ShoppingAgent` feature slice follows modern .NET patterns throughout (stron
 ### Run
 
 ```bash
+dotnet tool restore
+dotnet libman restore
 dotnet user-secrets set "LlmClient:ApiKey" "<your-mistral-api-key>" --project ShopAndEat
 dotnet run --project ShopAndEat
 ```
