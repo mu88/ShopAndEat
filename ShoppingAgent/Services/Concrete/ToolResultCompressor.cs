@@ -85,7 +85,7 @@ public class ToolResultCompressor : IToolResultCompressor
         {
             if (rawResult[0] == '[')
             {
-                // The prefix check above guarantees non-empty, array-shaped JSON, so Deserialize never returns null here.
+                // Compress rejects empty input before dispatch, and the prefix check guarantees array-shaped JSON.
                 var items = JsonSerializer.Deserialize<List<Dictionary<string, object>>>(rawResult, ReadOptions)!;
 
                 var slim = items
@@ -122,7 +122,7 @@ public class ToolResultCompressor : IToolResultCompressor
         {
             if (rawResult[0] == '{')
             {
-                // The prefix check above guarantees non-empty, object-shaped JSON, so Deserialize never returns null here.
+                // Compress rejects empty input before dispatch, and the prefix check guarantees object-shaped JSON.
                 var result = JsonSerializer.Deserialize<Dictionary<string, object>>(rawResult, ReadOptions)!;
 
                 var slim = new
