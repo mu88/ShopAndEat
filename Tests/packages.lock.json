@@ -939,7 +939,7 @@
       "bizdbaccess": {
         "type": "Project",
         "dependencies": {
-          "DataLayer": "[7.0.1, )",
+          "DataLayer": "[7.1.0, )",
           "Microsoft.EntityFrameworkCore": "[11.0.0, )",
           "mu88.Shared": "[9.0.1, )"
         }
@@ -947,9 +947,9 @@
       "bizlogic": {
         "type": "Project",
         "dependencies": {
-          "BizDbAccess": "[7.0.1, )",
-          "DTO": "[7.0.1, )",
-          "DataLayer": "[7.0.1, )",
+          "BizDbAccess": "[7.1.0, )",
+          "DTO": "[7.1.0, )",
+          "DataLayer": "[7.1.0, )",
           "mu88.Shared": "[9.0.1, )"
         }
       },
@@ -965,34 +965,34 @@
       "dto": {
         "type": "Project",
         "dependencies": {
-          "DataLayer": "[7.0.1, )",
+          "DataLayer": "[7.1.0, )",
           "mu88.Shared": "[9.0.1, )"
         }
       },
       "servicelayer": {
         "type": "Project",
         "dependencies": {
-          "BizLogic": "[7.0.1, )",
-          "DTO": "[7.0.1, )",
-          "DataLayer": "[7.0.1, )",
+          "BizLogic": "[7.1.0, )",
+          "DTO": "[7.1.0, )",
+          "DataLayer": "[7.1.0, )",
           "mu88.Shared": "[9.0.1, )"
         }
       },
       "shopandeat": {
         "type": "Project",
         "dependencies": {
-          "BizDbAccess": "[7.0.1, )",
-          "BizLogic": "[7.0.1, )",
-          "DTO": "[7.0.1, )",
+          "BizDbAccess": "[7.1.0, )",
+          "BizLogic": "[7.1.0, )",
+          "DTO": "[7.1.0, )",
           "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",
           "Microsoft.EntityFrameworkCore.InMemory": "[11.0.0, )",
           "Microsoft.EntityFrameworkCore.Proxies": "[11.0.0, )",
           "Microsoft.EntityFrameworkCore.Sqlite": "[11.0.0, )",
           "Microsoft.EntityFrameworkCore.Tools": "[11.0.0, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[11.0.0, )",
-          "Scalar.AspNetCore": "[3.3.0, )",
-          "ServiceLayer": "[7.0.1, )",
-          "ShoppingAgent": "[7.0.1, )",
+          "Scalar.AspNetCore": "[3.4.0, )",
+          "ServiceLayer": "[7.1.0, )",
+          "ShoppingAgent": "[7.1.0, )",
           "mu88.Shared": "[9.0.1, )"
         }
       },
@@ -1147,9 +1147,9 @@
       },
       "Scalar.AspNetCore": {
         "type": "CentralTransitive",
-        "requested": "[3.3.0, )",
-        "resolved": "3.3.0",
-        "contentHash": "QlSfwIKJLpjIT8NO1gkKjlrqnt087UDIFZu267a9WEA/4nIH6fVYFn7Rr60mytmvce7pQpxAt0Tgp7t1MRaCHQ=="
+        "requested": "[3.4.0, )",
+        "resolved": "3.4.0",
+        "contentHash": "sX6lXjCKAxC7wxrXXIhWL8CpJlSmmZJ1cq6MZhaEoyYHEsCPfquBbdpBRh2basS/KTWrZfoai1A4q4eIgCJ3Mw=="
       },
       "Testcontainers.Playwright": {
         "type": "CentralTransitive",
