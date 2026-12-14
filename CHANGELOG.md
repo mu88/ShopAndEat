@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [versionize](https://github.com/versionize/versionize) for commit guidelines.
 
+<a name="7.1.0"></a>
+## [7.1.0](https://www.github.com/mu88/ShopAndEat/releases/tag/7.1.0) (2026-12-14)
+
+### ✨ Features
+
+* **ui:** polish responsive ShopAndEat interface ([0162a1b](https://www.github.com/mu88/ShopAndEat/commit/0162a1bf762f54ad06d0720b5b336223037b4386))
+
+### 🔧 Chores
+
+* **deps:** update all dependencies ([1bfdf4d](https://www.github.com/mu88/ShopAndEat/commit/1bfdf4d28e69e9d060c3dcbb9d60341d91ef545a))
+* **deps:** update dependency dotnet-sonarscanner to v12 ([97bb612](https://www.github.com/mu88/ShopAndEat/commit/97bb6128d816b3aa19913499fc2a20e9edd21daf))
+
 <a name="7.0.1"></a>
 ## [7.0.1](https://www.github.com/mu88/ShopAndEat/releases/tag/7.0.1) (2026-12-10)
 
