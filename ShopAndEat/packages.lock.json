@@ -84,9 +84,9 @@
       },
       "Scalar.AspNetCore": {
         "type": "Direct",
-        "requested": "[3.4.0, )",
-        "resolved": "3.4.0",
-        "contentHash": "sX6lXjCKAxC7wxrXXIhWL8CpJlSmmZJ1cq6MZhaEoyYHEsCPfquBbdpBRh2basS/KTWrZfoai1A4q4eIgCJ3Mw=="
+        "requested": "[3.4.3, )",
+        "resolved": "3.4.3",
+        "contentHash": "W5RMEh/lRMaxhR3TYccxcH0yLNnKwQGF9q8ijB2DDVH/iv5vfjPSo777RUyhnHgCks6SE/li/iXX5ubezlqJ9Q=="
       },
       "AngleSharp.Css": {
         "type": "Transitive",
@@ -385,7 +385,7 @@
       "shoppingagent": {
         "type": "Project",
         "dependencies": {
-          "HtmlSanitizer": "[11.0.74, )",
+          "HtmlSanitizer": "[11.0.75, )",
           "Markdig": "[1.6.0, )",
           "Microsoft.Extensions.AI.OpenAI": "[10.8.3, )",
           "Microsoft.Extensions.Resilience": "[10.1.0, )",
@@ -394,15 +394,15 @@
       },
       "AngleSharp": {
         "type": "CentralTransitive",
-        "requested": "[1.11.0, )",
-        "resolved": "1.11.0",
-        "contentHash": "1wEWfvt74q9RNAgWYLC9lfS1rT/CNfFw2rvjLJTaZEKRJ3qf35iTbwjH15VTQDwv48CjekHQIcVbxuD/GSiWcQ=="
+        "requested": "[1.11.1, )",
+        "resolved": "1.11.1",
+        "contentHash": "BskcFc5NYE33WUoUQyL3xOimeaWRlkV7pSdEfgVal20l9qoS/L1dwDBxug9nGVzWk7FF68HPtHWD6XgjrK1x3w=="
       },
       "HtmlSanitizer": {
         "type": "CentralTransitive",
-        "requested": "[11.0.74, )",
-        "resolved": "11.0.74",
-        "contentHash": "kmyW567ls2wXllK4Q/e7ltgqsbhVpGq9lAzEyrWWdvvSDft52rPMhns60VDde2QzHnjo32Zsz/JAtIr+rD1sIg==",
+        "requested": "[11.0.75, )",
+        "resolved": "11.0.75",
+        "contentHash": "SeYCjvABaIzUHJ/hWl0wJjskB79jEEssyBkfBlYb3PIm5YPG7H3GqSHEXWvgJFfrBu9rF05qUnvYi1ANU+7Ojg==",
         "dependencies": {
           "AngleSharp": "1.11.0",
           "AngleSharp.Css": "1.6.0"

@@ -26,7 +26,7 @@
       ]
     },
     {
-      "library": "lucide-static@1.86.0",
+      "library": "lucide-static@1.88.0",
       "destination": "ShopAndEat/wwwroot/css/lucide",
       "fileMappings": [
         {
