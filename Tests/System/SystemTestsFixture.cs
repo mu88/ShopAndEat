@@ -72,7 +72,13 @@ public class SystemTestsFixture
     {
         var rootDirectory = Directory.GetParent(Environment.CurrentDirectory)?.Parent?.Parent?.Parent ?? throw new NullReferenceException();
         var projectFile = Path.Join(rootDirectory.FullName, "ShopAndEat", "ShopAndEat.csproj");
-        await DockerImageBuilder.BuildAsync(projectFile, containerImageTag, "shopandeat", rootDirectory.FullName, CancellationToken.None);
+        await DockerImageBuilder.BuildAsync(
+            projectFile,
+            containerImageTag,
+            "shopandeat",
+            rootDirectory.FullName,
+            CancellationToken.None,
+            ["-p:LocalRegistry=Docker"]);
     }
 
     // Prepares a fully migrated + seeded SQLite DB file on the host, using the real DataLayer

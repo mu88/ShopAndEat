@@ -234,7 +234,6 @@ thead.table-light,
   left: 0;
   right: 0;
   bottom: 0;
-  height: var(--nav-offset-bottom);
   padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
   background-color: var(--app-nav);
   z-index: 101;

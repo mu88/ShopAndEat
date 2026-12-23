@@ -98,6 +98,21 @@ public partial class FrontendAssetContractTests
         css.Should().Contain("table.table tr.table-success > td");
     }
 
+    [Test]
+    public void SiteCss_ShouldUseSafeAreaAsBottomNavigationPadding()
+    {
+        // Arrange
+        var css = ReadSiteCss();
+        var sidebarRule = SidebarRuleRegex.Match(css).Groups["body"].Value;
+
+        // Act & Assert
+        css.Should().Contain("--nav-offset-bottom: calc(var(--nav-bar-h) + var(--safe-bottom));");
+        sidebarRule.Should().Contain("bottom: 0;");
+        sidebarRule.Should().Contain("padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);");
+        sidebarRule.Should().NotContain("bottom: var(--safe-bottom);");
+        sidebarRule.Should().NotContain("height: var(--nav-offset-bottom);");
+    }
+
     private static string ReadSiteCss()
     {
         var repositoryRoot = FindRepositoryRoot();
@@ -118,4 +133,7 @@ public partial class FrontendAssetContractTests
 
     [GeneratedRegex(@"url\('lucide/(?<file>[^']+)'\)", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
     private static partial Regex LucideFileRegex { get; }
+
+    [GeneratedRegex(@"(?ms)^\.sidebar \{\r?\n(?<body>.*?^\})", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex SidebarRuleRegex { get; }
 }
